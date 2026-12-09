@@ -15,14 +15,12 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder
 
 
-# Page setup
 st.set_page_config(
     page_title="Customer Churn",
     page_icon="📊",
     layout="wide",
 )
 
-# Colors and layout
 st.markdown("""
 <style>
 .stApp,
@@ -96,39 +94,39 @@ textarea,
     color: #1F2937 !important;
 }
 
-/* Clear, high-contrast buttons */
+/* Light-blue action, form, and download buttons */
 .stButton > button,
 [data-testid="stFormSubmitButton"] button,
 [data-testid="stDownloadButton"] button {
-    background-color: #123B63 !important;
-    color: #FFFFFF !important;
-    border: 2px solid #0B2C4A !important;
+    background: #BFDBFE !important;
+    color: #0F172A !important;
+    border: 2px solid #60A5FA !important;
     border-radius: 12px !important;
     min-height: 48px;
     padding: 0.65rem 1.2rem;
     font-size: 16px !important;
     font-weight: 700 !important;
-    box-shadow: 0 4px 10px rgba(11, 44, 74, 0.22);
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.14);
 }
 
 .stButton > button *,
 [data-testid="stFormSubmitButton"] button *,
 [data-testid="stDownloadButton"] button * {
-    color: #FFFFFF !important;
+    color: #0F172A !important;
 }
 
 .stButton > button:hover,
 [data-testid="stFormSubmitButton"] button:hover,
 [data-testid="stDownloadButton"] button:hover {
-    background-color: #087E8B !important;
-    border-color: #065F68 !important;
-    color: #FFFFFF !important;
+    background: #93C5FD !important;
+    border-color: #3B82F6 !important;
+    color: #0F172A !important;
 }
 
 .stButton > button:focus,
 [data-testid="stFormSubmitButton"] button:focus,
 [data-testid="stDownloadButton"] button:focus {
-    outline: 3px solid #F4B942 !important;
+    outline: 3px solid #1D4ED8 !important;
     outline-offset: 2px;
 }
 
@@ -236,23 +234,15 @@ def train_model(X, y):
     scores = {
         "accuracy": accuracy_score(y_test, test_predictions),
         "precision": precision_score(
-            y_test,
-            test_predictions,
-            pos_label="Yes",
-            zero_division=0,
+            y_test, test_predictions, pos_label="Yes", zero_division=0
         ),
         "recall": recall_score(
-            y_test,
-            test_predictions,
-            pos_label="Yes",
-            zero_division=0,
+            y_test, test_predictions, pos_label="Yes", zero_division=0
         ),
     }
 
     matrix = confusion_matrix(
-        y_test,
-        test_predictions,
-        labels=["No", "Yes"],
+        y_test, test_predictions, labels=["No", "Yes"]
     )
 
     feature_names = model.named_steps[
@@ -277,11 +267,7 @@ model, scores, matrix, importance_df = train_model(X, y)
 # Sidebar navigation
 page = st.sidebar.radio(
     "Project pages",
-    [
-        "Dashboard",
-        "Data explanation",
-        "Enter customer details",
-    ],
+    ["Dashboard", "Data explanation", "Enter customer details"],
 )
 st.sidebar.caption("Customer churn prediction project")
 
@@ -300,7 +286,6 @@ def show_model_results():
     with left:
         st.subheader("Confusion matrix")
         st.caption("Rows show actual results. Columns show model predictions.")
-
         confusion_df = pd.DataFrame(
             matrix,
             index=["Actual: No churn", "Actual: Churn"],
@@ -315,7 +300,6 @@ def show_model_results():
         st.bar_chart(chart_data["Importance"])
 
 
-# Dashboard page
 if page == "Dashboard":
     st.subheader("Project dashboard")
 
@@ -349,7 +333,6 @@ if page == "Dashboard":
     )
 
 
-# Data explanation page
 elif page == "Data explanation":
     st.subheader("What the dataset contains")
     st.write(
@@ -360,7 +343,7 @@ elif page == "Data explanation":
     explanation = pd.DataFrame([
         {
             "Column": "tenure",
-            "Meaning": "How many months the customer has stayed with the company.",
+            "Meaning": "Months the customer has stayed with the company.",
             "Used by model": "Yes",
         },
         {
@@ -408,7 +391,6 @@ elif page == "Data explanation":
     )
 
 
-# Customer prediction page
 else:
     st.subheader("Estimate churn for a customer")
     st.write("Enter the customer details, then click the prediction button.")
