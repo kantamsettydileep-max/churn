@@ -65,7 +65,7 @@ st.markdown("""
 
 # ---------- Load data ----------
 
-csv_path = Path(__file__).parent / "Telco-Customer-Churn.csv"
+csv_path = Path(__file__).parent / "customer_churn_1000.csv"
 
 @st.cache_data
 def load_data(path):
