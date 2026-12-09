@@ -15,7 +15,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder
 
 
-# ---------- Page setup and styling ----------
+# ---------- Page setup ----------
 
 st.set_page_config(
     page_title="Customer Churn",
@@ -25,32 +25,89 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-.stApp {
-    background-color: #f4f7fb;
+.stApp,
+[data-testid="stAppViewContainer"] {
+    background: #F3F6FB !important;
+    color: #1F2937 !important;
 }
+
+[data-testid="stHeader"] {
+    background: transparent !important;
+}
+
+[data-testid="stSidebar"] {
+    background: #E5ECF5 !important;
+}
+
+[data-testid="stSidebar"] * {
+    color: #1F2937 !important;
+}
+
+[data-testid="stMarkdownContainer"],
+[data-testid="stMarkdownContainer"] p,
+[data-testid="stMarkdownContainer"] li,
+[data-testid="stSubheader"],
+label,
+[data-testid="stCaptionContainer"] {
+    color: #1F2937 !important;
+}
+
 .block-container {
     max-width: 1200px;
     padding-top: 2rem;
 }
+
 .hero {
     padding: 1.5rem 2rem;
     border-radius: 18px;
-    color: white;
-    background: linear-gradient(110deg, #16324f, #2563eb);
+    color: #FFFFFF !important;
+    background: linear-gradient(110deg, #16324F, #2563EB);
     margin-bottom: 1.5rem;
 }
+
+.hero h1,
+.hero p {
+    color: #FFFFFF !important;
+}
+
 div[data-testid="stMetric"] {
-    background: white;
-    border: 1px solid #e5eaf1;
+    background: #FFFFFF !important;
+    color: #1F2937 !important;
+    border: 1px solid #D8E1ED;
     padding: 16px;
     border-radius: 14px;
 }
-div.stButton > button {
-    background: #2563eb;
-    color: white;
+
+[data-testid="stMetricLabel"],
+[data-testid="stMetricValue"] {
+    color: #1F2937 !important;
+}
+
+input,
+textarea,
+[data-baseweb="select"] > div {
+    background: #FFFFFF !important;
+    color: #1F2937 !important;
+}
+
+[role="listbox"],
+[role="option"] {
+    background: #FFFFFF !important;
+    color: #1F2937 !important;
+}
+
+div.stButton > button,
+[data-testid="stFormSubmitButton"] button {
+    background: #2563EB !important;
+    color: #FFFFFF !important;
     border: 0;
     border-radius: 10px;
     font-weight: 600;
+}
+
+[data-testid="stDataFrame"] {
+    background: #FFFFFF !important;
+    border-radius: 10px;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -63,9 +120,10 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 
-# ---------- Load data ----------
+# ---------- Load dataset ----------
 
 csv_path = Path(__file__).parent / "customer_churn_1000.csv"
+
 
 @st.cache_data
 def load_data(path):
@@ -87,12 +145,13 @@ def load_data(path):
     df["Churn"] = df["Churn"].astype(str).str.strip()
     return df
 
+
 try:
     data = load_data(str(csv_path))
 except FileNotFoundError:
     st.error(
-        "Dataset not found. Put Telco-Customer-Churn.csv "
-        "in the same folder as app.py."
+        "Dataset not found. Put customer_churn_1000.csv "
+        "in the same folder as this Python file."
     )
     st.stop()
 except ValueError as error:
@@ -109,6 +168,7 @@ if not {"Yes", "No"}.issubset(set(data["Churn"].unique())):
 features = ["tenure", "MonthlyCharges", "Contract", "InternetService"]
 X = data[features]
 y = data["Churn"]
+
 
 @st.cache_resource
 def train_model(X, y):
@@ -185,10 +245,11 @@ def train_model(X, y):
 
     return model, scores, matrix, importance_df
 
+
 model, scores, matrix, importance_df = train_model(X, y)
 
 
-# ---------- Sidebar navigation ----------
+# ---------- Navigation ----------
 
 page = st.sidebar.radio(
     "Project pages",
@@ -200,6 +261,37 @@ page = st.sidebar.radio(
 )
 
 st.sidebar.caption("Customer churn prediction project")
+
+
+# ---------- Shared model results ----------
+
+def show_model_results():
+    st.subheader("Model scores")
+    st.caption("Scores use a portion of the data held aside during training.")
+
+    col1, col2, col3 = st.columns(3)
+    col1.metric("Accuracy", f"{scores['accuracy']:.1%}")
+    col2.metric("Precision for churn", f"{scores['precision']:.1%}")
+    col3.metric("Recall for churn", f"{scores['recall']:.1%}")
+
+    left, right = st.columns(2)
+
+    with left:
+        st.subheader("Confusion matrix")
+        st.caption("Rows show actual results. Columns show model predictions.")
+
+        confusion_df = pd.DataFrame(
+            matrix,
+            index=["Actual: No churn", "Actual: Churn"],
+            columns=["Predicted: No churn", "Predicted: Churn"],
+        )
+        st.dataframe(confusion_df, use_container_width=True)
+
+    with right:
+        st.subheader("Feature importance")
+        st.caption("Shows which inputs the model relied on most.")
+        chart_data = importance_df.head(10).set_index("Feature")
+        st.bar_chart(chart_data["Importance"])
 
 
 # ---------- Dashboard page ----------
@@ -216,14 +308,6 @@ if page == "Dashboard":
     col2.metric("Customers marked churned", f"{churned_customers:,}")
     col3.metric("Churn rate", f"{churn_rate:.1%}")
 
-    st.subheader("Model scores")
-    st.caption("Scores use a test portion held aside during training.")
-
-    col1, col2, col3 = st.columns(3)
-    col1.metric("Accuracy", f"{scores['accuracy']:.1%}")
-    col2.metric("Precision for churn", f"{scores['precision']:.1%}")
-    col3.metric("Recall for churn", f"{scores['recall']:.1%}")
-
     left, right = st.columns(2)
 
     with left:
@@ -231,23 +315,13 @@ if page == "Dashboard":
         st.bar_chart(data["Churn"].value_counts())
 
     with right:
-        st.subheader("Feature importance")
-        st.caption(
-            "Shows which inputs the model relied on most. "
-            "It does not prove cause and effect."
+        st.subheader("Customer data preview")
+        st.dataframe(
+            data[features + ["Churn"]].head(10),
+            use_container_width=True,
         )
-        chart_data = importance_df.head(10).set_index("Feature")
-        st.bar_chart(chart_data["Importance"])
 
-    st.subheader("Confusion matrix")
-    st.caption("Rows show actual results. Columns show model predictions.")
-
-    confusion_df = pd.DataFrame(
-        matrix,
-        index=["Actual: No churn", "Actual: Churn"],
-        columns=["Predicted: No churn", "Predicted: Churn"],
-    )
-    st.dataframe(confusion_df, use_container_width=True)
+    show_model_results()
 
     st.info(
         "This is a learning project. A model estimate does not guarantee "
@@ -259,10 +333,9 @@ if page == "Dashboard":
 
 elif page == "Data explanation":
     st.subheader("What the dataset contains")
-
     st.write(
-        "Each row represents a telecom customer. The model uses four "
-        "customer details to estimate the Churn label."
+        "Each row represents a customer. The model uses four customer details "
+        "to estimate the Churn label."
     )
 
     explanation = pd.DataFrame([
@@ -295,7 +368,7 @@ elif page == "Data explanation":
 
     st.dataframe(explanation, hide_index=True, use_container_width=True)
 
-    st.subheader("Data quality summary")
+    st.subheader("Data quality")
     quality = pd.DataFrame({
         "Column": features + ["Churn"],
         "Missing values": [
@@ -305,11 +378,11 @@ elif page == "Data explanation":
     })
     st.dataframe(quality, hide_index=True, use_container_width=True)
 
-    st.subheader("Sample rows")
+    st.subheader("Sample customer records")
     st.dataframe(data[features + ["Churn"]].head(15), use_container_width=True)
 
     st.caption(
-        "Customer ID and other columns are not used by this starter model."
+        "The dataset includes a customerID column, but this model does not use it."
     )
 
 
