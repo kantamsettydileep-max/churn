@@ -28,19 +28,15 @@ st.markdown("""
     background: #F3F6FB !important;
     color: #1F2937 !important;
 }
-
 [data-testid="stHeader"] {
     background: transparent !important;
 }
-
 [data-testid="stSidebar"] {
     background: #E5ECF5 !important;
 }
-
 [data-testid="stSidebar"] * {
     color: #1F2937 !important;
 }
-
 [data-testid="stMarkdownContainer"],
 [data-testid="stMarkdownContainer"] p,
 [data-testid="stMarkdownContainer"] li,
@@ -49,12 +45,10 @@ label,
 [data-testid="stCaptionContainer"] {
     color: #1F2937 !important;
 }
-
 .block-container {
     max-width: 1200px;
     padding-top: 2rem;
 }
-
 .hero {
     padding: 1.5rem 2rem;
     border-radius: 18px;
@@ -62,12 +56,10 @@ label,
     background: linear-gradient(110deg, #16324F, #2563EB);
     margin-bottom: 1.5rem;
 }
-
 .hero h1,
 .hero p {
     color: #FFFFFF !important;
 }
-
 div[data-testid="stMetric"] {
     background: #FFFFFF !important;
     color: #1F2937 !important;
@@ -75,61 +67,54 @@ div[data-testid="stMetric"] {
     padding: 16px;
     border-radius: 14px;
 }
-
 [data-testid="stMetricLabel"],
 [data-testid="stMetricValue"] {
     color: #1F2937 !important;
 }
-
 input,
 textarea,
 [data-baseweb="select"] > div {
     background: #FFFFFF !important;
     color: #1F2937 !important;
 }
-
 [role="listbox"],
 [role="option"] {
     background: #FFFFFF !important;
     color: #1F2937 !important;
 }
 
-/* Light-blue action, form, and download buttons */
+/* Sky-blue buttons */
 .stButton > button,
 [data-testid="stFormSubmitButton"] button,
 [data-testid="stDownloadButton"] button {
-    background: #BFDBFE !important;
-    color: #0F172A !important;
-    border: 2px solid #60A5FA !important;
+    background: #87CEEB !important;
+    color: #102A43 !important;
+    border: 2px solid #4FA3C7 !important;
     border-radius: 12px !important;
     min-height: 48px;
     padding: 0.65rem 1.2rem;
     font-size: 16px !important;
     font-weight: 700 !important;
-    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.14);
+    box-shadow: 0 3px 8px rgba(15, 42, 67, 0.16);
 }
-
 .stButton > button *,
 [data-testid="stFormSubmitButton"] button *,
 [data-testid="stDownloadButton"] button * {
-    color: #0F172A !important;
+    color: #102A43 !important;
 }
-
 .stButton > button:hover,
 [data-testid="stFormSubmitButton"] button:hover,
 [data-testid="stDownloadButton"] button:hover {
-    background: #93C5FD !important;
-    border-color: #3B82F6 !important;
-    color: #0F172A !important;
+    background: #5DB7DE !important;
+    border-color: #277DA1 !important;
+    color: #102A43 !important;
 }
-
 .stButton > button:focus,
 [data-testid="stFormSubmitButton"] button:focus,
 [data-testid="stDownloadButton"] button:focus {
     outline: 3px solid #1D4ED8 !important;
     outline-offset: 2px;
 }
-
 [data-testid="stDataFrame"] {
     background: #FFFFFF !important;
     border-radius: 10px;
@@ -229,26 +214,25 @@ def train_model(X, y):
     ])
 
     model.fit(X_train, y_train)
-    test_predictions = model.predict(X_test)
+    predictions = model.predict(X_test)
 
     scores = {
-        "accuracy": accuracy_score(y_test, test_predictions),
+        "accuracy": accuracy_score(y_test, predictions),
         "precision": precision_score(
-            y_test, test_predictions, pos_label="Yes", zero_division=0
+            y_test, predictions, pos_label="Yes", zero_division=0
         ),
         "recall": recall_score(
-            y_test, test_predictions, pos_label="Yes", zero_division=0
+            y_test, predictions, pos_label="Yes", zero_division=0
         ),
     }
 
     matrix = confusion_matrix(
-        y_test, test_predictions, labels=["No", "Yes"]
+        y_test, predictions, labels=["No", "Yes"]
     )
 
     feature_names = model.named_steps[
         "preprocessing"
     ].get_feature_names_out()
-
     importances = model.named_steps[
         "classifier"
     ].feature_importances_
@@ -405,7 +389,6 @@ else:
                 max_value=100,
                 value=12,
             )
-
             monthly_charges = st.number_input(
                 "Monthly charges",
                 min_value=0.0,
@@ -419,7 +402,6 @@ else:
                 "Contract type",
                 sorted(data["Contract"].unique()),
             )
-
             internet = st.selectbox(
                 "Internet service",
                 sorted(data["InternetService"].unique()),
@@ -439,21 +421,19 @@ else:
         }])
 
         churn_index = list(model.classes_).index("Yes")
-        churn_probability = float(
-            model.predict_proba(customer)[0][churn_index]
-        )
+        probability = float(model.predict_proba(customer)[0][churn_index])
         prediction = model.predict(customer)[0]
 
         st.subheader("Prediction")
 
-        if churn_probability >= 0.60:
-            st.error(f"Higher estimated churn risk: {churn_probability:.0%}")
-        elif churn_probability >= 0.35:
-            st.warning(f"Moderate estimated churn risk: {churn_probability:.0%}")
+        if probability >= 0.60:
+            st.error(f"Higher estimated churn risk: {probability:.0%}")
+        elif probability >= 0.35:
+            st.warning(f"Moderate estimated churn risk: {probability:.0%}")
         else:
-            st.success(f"Lower estimated churn risk: {churn_probability:.0%}")
+            st.success(f"Lower estimated churn risk: {probability:.0%}")
 
-        st.progress(churn_probability)
+        st.progress(probability)
         st.caption("This is a model estimate, not a certainty.")
 
         st.subheader("Possible next steps")
@@ -484,7 +464,7 @@ else:
             "Contract": contract,
             "InternetService": internet,
             "PredictedChurn": prediction,
-            "EstimatedChurnProbability": round(churn_probability, 4),
+            "EstimatedChurnProbability": round(probability, 4),
         }])
 
         st.download_button(
