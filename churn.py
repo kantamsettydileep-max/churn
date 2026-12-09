@@ -15,14 +15,14 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder
 
 
-# ---------- Page setup ----------
-
+# Page setup
 st.set_page_config(
     page_title="Customer Churn",
     page_icon="📊",
     layout="wide",
 )
 
+# Colors and layout
 st.markdown("""
 <style>
 .stApp,
@@ -96,13 +96,40 @@ textarea,
     color: #1F2937 !important;
 }
 
-div.stButton > button,
-[data-testid="stFormSubmitButton"] button {
-    background: #2563EB !important;
+/* Clear, high-contrast buttons */
+.stButton > button,
+[data-testid="stFormSubmitButton"] button,
+[data-testid="stDownloadButton"] button {
+    background-color: #123B63 !important;
     color: #FFFFFF !important;
-    border: 0;
-    border-radius: 10px;
-    font-weight: 600;
+    border: 2px solid #0B2C4A !important;
+    border-radius: 12px !important;
+    min-height: 48px;
+    padding: 0.65rem 1.2rem;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    box-shadow: 0 4px 10px rgba(11, 44, 74, 0.22);
+}
+
+.stButton > button *,
+[data-testid="stFormSubmitButton"] button *,
+[data-testid="stDownloadButton"] button * {
+    color: #FFFFFF !important;
+}
+
+.stButton > button:hover,
+[data-testid="stFormSubmitButton"] button:hover,
+[data-testid="stDownloadButton"] button:hover {
+    background-color: #087E8B !important;
+    border-color: #065F68 !important;
+    color: #FFFFFF !important;
+}
+
+.stButton > button:focus,
+[data-testid="stFormSubmitButton"] button:focus,
+[data-testid="stDownloadButton"] button:focus {
+    outline: 3px solid #F4B942 !important;
+    outline-offset: 2px;
 }
 
 [data-testid="stDataFrame"] {
@@ -120,8 +147,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 
-# ---------- Load dataset ----------
-
+# Load the CSV from the same folder as this Python file
 csv_path = Path(__file__).parent / "customer_churn_1000.csv"
 
 
@@ -163,8 +189,7 @@ if not {"Yes", "No"}.issubset(set(data["Churn"].unique())):
     st.stop()
 
 
-# ---------- Train and evaluate model ----------
-
+# Train and evaluate the model
 features = ["tenure", "MonthlyCharges", "Contract", "InternetService"]
 X = data[features]
 y = data["Churn"]
@@ -249,8 +274,7 @@ def train_model(X, y):
 model, scores, matrix, importance_df = train_model(X, y)
 
 
-# ---------- Navigation ----------
-
+# Sidebar navigation
 page = st.sidebar.radio(
     "Project pages",
     [
@@ -259,11 +283,8 @@ page = st.sidebar.radio(
         "Enter customer details",
     ],
 )
-
 st.sidebar.caption("Customer churn prediction project")
 
-
-# ---------- Shared model results ----------
 
 def show_model_results():
     st.subheader("Model scores")
@@ -294,8 +315,7 @@ def show_model_results():
         st.bar_chart(chart_data["Importance"])
 
 
-# ---------- Dashboard page ----------
-
+# Dashboard page
 if page == "Dashboard":
     st.subheader("Project dashboard")
 
@@ -329,8 +349,7 @@ if page == "Dashboard":
     )
 
 
-# ---------- Data explanation page ----------
-
+# Data explanation page
 elif page == "Data explanation":
     st.subheader("What the dataset contains")
     st.write(
@@ -379,15 +398,17 @@ elif page == "Data explanation":
     st.dataframe(quality, hide_index=True, use_container_width=True)
 
     st.subheader("Sample customer records")
-    st.dataframe(data[features + ["Churn"]].head(15), use_container_width=True)
+    st.dataframe(
+        data[features + ["Churn"]].head(15),
+        use_container_width=True,
+    )
 
     st.caption(
         "The dataset includes a customerID column, but this model does not use it."
     )
 
 
-# ---------- Customer prediction page ----------
-
+# Customer prediction page
 else:
     st.subheader("Estimate churn for a customer")
     st.write("Enter the customer details, then click the prediction button.")
